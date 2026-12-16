@@ -1,0 +1,19 @@
+{% if order is defined and order.service_type == 'audio' %}
+<div class="mb-3 form-check">
+    <input type="hidden" name="delete_remote_audio" value="0">
+    <input
+        type="checkbox"
+        name="delete_remote_audio"
+        value="1"
+        class="form-check-input"
+        id="deleteRemoteAudio"
+        checked
+    >
+    <label class="form-check-label" for="deleteRemoteAudio">
+        Eliminar también la cuenta de SonicPanel
+    </label>
+    <div class="form-hint">
+        Si desmarcás esta opción, se eliminará el servicio de ClientFence pero la radio seguirá existiendo en SonicPanel.
+    </div>
+</div>
+{% endif %}

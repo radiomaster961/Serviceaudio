@@ -1,0 +1,589 @@
+{% import 'macro_functions.html.twig' as mf %}
+{% set server = service.server %}
+
+<div class="card-body">
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="cf-inv cf-dom">
+                <div class="cf-inv-hero">
+                    <div class="min-w-0">
+                        <div class="cf-client-name">
+                            <span style="color: var(--pal-accent);">Radio {{ service.username|default('Servicio de streaming')|e }}</span>
+                        </div>
+                        <div class="text-secondary">
+                            {{ service.plan_name|default(order.title)|e }}
+                            {% if server.name %} · {{ server.name|e }}{% endif %}
+                        </div>
+                    </div>
+                    <div class="cf-inv-chips">
+                        {{ mf.status_badge(order.status, 'order') }}
+                    </div>
+                </div>
+                <dl class="cf-facts">
+                    <div><dt>Oyentes</dt><dd>{{ service.listeners|default('-')|e }}</dd></div>
+                    <div><dt>Bitrate</dt><dd>{% if service.bitrate %}{{ service.bitrate|e }} Kbps{% else %}-{% endif %}</dd></div>
+                    <div>
+                        <dt>AutoDJ contratado</dt>
+                        <dd>
+                            {% set autodj = service.autodj|default('')|lower %}
+                            {% if autodj in ['1', 'yes', 'si', 'sí', 'true'] %}
+                                <span class="badge bg-success-lt">Sí</span>
+                            {% elseif autodj in ['0', 'no', 'false'] %}
+                                <span class="badge bg-secondary-lt">No</span>
+                            {% else %}
+                                {{ service.autodj|default('-')|e }}
+                            {% endif %}
+                        </dd>
+                    </div>
+                    <div><dt>Almacenamiento</dt><dd>{% if service.storage is defined and service.storage != '' %}{{ service.storage|e }} MB{% else %}0 MB{% endif %}</dd></div>
+                    <div><dt>Servidor</dt><dd>{{ server.name|default('-')|e }}</dd></div>
+                    <div><dt>Hostname</dt><dd><bdi>{{ service.hostname|default(server.hostname)|default('-')|e }}</bdi></dd></div>
+                    <div><dt>IP</dt><dd><bdi class="font-monospace">{{ service.ip|default(server.ip)|default('-')|e }}</bdi></dd></div>
+                    <div><dt>Puerto</dt><dd><bdi class="font-monospace">{{ service.port|default('-')|e }}</bdi></dd></div>
+                    <div><dt>Usuario</dt><dd><bdi>{{ service.username|default('-')|e }}</bdi></dd></div>
+                    <div><dt>Paquete SonicPanel</dt><dd>{{ service.package|default('-')|e }}</dd></div>
+                    <div class="cf-facts-wide">
+                        <dt>URL de transmisión</dt>
+                        <dd>
+                            {% if service.stream_url %}
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <a href="{{ service.stream_url|e }}" target="_blank" rel="noopener noreferrer">
+                                        <bdi>{{ service.stream_url|e }}</bdi>
+                                    </a>
+                                    <button class="btn btn-sm btn-secondary" type="button" data-serviceaudio-copy="{{ service.stream_url|e('html_attr') }}">
+                                        <svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg> Copiar
+                                    </button>
+                                </div>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </dd>
+                    </div>
+                    <div class="cf-facts-wide">
+                        <dt>Contraseña de transmisión</dt>
+                        <dd>
+                            <form method="post"
+                                  action="{{ 'serviceaudio/save_stream_password'|api_url }}"
+                                  {{ fb_api_form({
+                                      message: 'Contraseña de transmisión guardada correctamente.'|trans
+                                  }) }}>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <input type="password"
+                                           class="form-control form-control-sm"
+                                           id="serviceaudio-stream-password-input"
+                                           name="stream_password"
+                                           value="{{ service.stream_password|default('')|e }}"
+                                           autocomplete="off"
+                                           style="width: 160px; max-width: 160px;">
+                                    <button type="button"
+                                            class="btn btn-sm btn-secondary"
+                                            id="serviceaudio-stream-password-toggle">
+                                        Mostrar
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary" type="button" data-serviceaudio-copy="{{ service.stream_password|default('')|e('html_attr') }}">
+                                        <svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg> Copiar
+                                    </button>
+                                    <button type="submit" class="btn btn-sm btn-primary">Guardar</button>
+                                </div>
+                                <input type="hidden" name="order_id" value="{{ order.id }}">
+                            </form>
+                        </dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+<div class="card-body border-top" id="serviceaudio-admin-control">
+    <div class="mb-3 cf-section-head">
+        <h3 class="card-title mb-1">Control de radio SonicPanel</h3>
+        <p class="text-secondary mb-0">
+            Estado, estadísticas y controles remotos de la radio.
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <button type="button" class="btn btn-primary" data-sa-action="radio_start">Iniciar radio</button>
+        <button type="button" class="btn btn-danger" data-sa-action="radio_stop">Detener radio</button>
+        <button type="button" class="btn btn-primary" data-sa-action="radio_restart">Reiniciar radio</button>
+        <button type="button" class="btn btn-primary" data-sa-action="autodj_start">Iniciar AutoDJ</button>
+        <button type="button" class="btn btn-danger" data-sa-action="autodj_stop">Detener AutoDJ</button>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h4 class="card-title mb-0">Información en vivo</h4>
+        <button type="button" class="btn btn-sm btn-secondary" id="serviceaudio-admin-refresh">
+            Actualizar información
+        </button>
+    </div>
+
+    <div class="row g-2">
+        <div class="col-lg-4">
+            <div class="card card-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Estado de la radio</h5>
+                    <div id="serviceaudio-admin-status" class="text-secondary">Presioná Actualizar información.</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card card-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Estadísticas</h5>
+                    <div id="serviceaudio-admin-stats" class="text-secondary">Sin consultar.</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card card-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Reproducción</h5>
+                    <div id="serviceaudio-admin-playback" class="text-secondary">Sin consultar.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-body border-top">
+    <div class="mb-3 cf-section-head">
+        <h3 class="card-title mb-1">Contraseña del panel SonicPanel</h3>
+        <p class="text-secondary mb-0">
+            Restablece la contraseña de acceso al panel de SonicPanel.
+        </p>
+    </div>
+
+    <form method="post"
+          action="{{ 'serviceaudio/change_panel_password'|api_url }}"
+          {{ fb_api_form({
+              message: 'Contraseña del panel SonicPanel restablecida correctamente.'|trans
+          }) }}>
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-6">
+                <label class="form-label">Nueva contraseña del panel</label>
+                <div class="input-group">
+                    <input type="password"
+                           class="form-control"
+                           id="serviceaudio-panel-password-input"
+                           name="panel_password"
+                           autocomplete="new-password"
+                           required>
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            id="serviceaudio-panel-password-toggle">
+                        Mostrar
+                    </button>
+                </div>
+                <div class="form-text">
+                    La contraseña se cambiará directamente en SonicPanel.
+                </div>
+            </div>
+
+            <div class="col-lg-6 d-flex justify-content-center justify-content-lg-end pt-lg-4">
+                <input type="hidden" name="order_id" value="{{ order.id }}">
+                <button class="btn btn-primary px-3" type="submit">
+                    Restablecer contraseña
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="card-footer d-flex flex-wrap gap-2 justify-content-end">
+    {{ order_actions|default('') }}
+    {% if service.login_url %}
+        <a class="btn btn-primary d-inline-flex align-items-center justify-content-center"
+           style="width: 220px; white-space: nowrap;"
+           href="{{ service.login_url|e }}"
+           target="_blank"
+           rel="noopener noreferrer">
+            <svg class="icon"><use href="#server" /></svg>
+            <span>Iniciar sesión en el panel</span>
+        </a>
+    {% endif %}
+
+    <form method="post"
+          action="{{ 'serviceaudio/send_connection_data'|api_url }}"
+          {{ fb_api_form({
+              message: 'Los datos de conexión fueron enviados al cliente correctamente.'|trans
+          }) }}>
+        <input type="hidden" name="order_id" value="{{ order.id }}">
+        <button class="btn btn-primary d-inline-flex align-items-center justify-content-center" style="width: 220px; white-space: nowrap;" type="submit">
+            <svg class="icon"><use href="#mail" /></svg>
+            <span>Enviar datos al cliente</span>
+        </button>
+    </form>
+</div>
+    </div>
+<div class="card-body">
+    <div class="mb-3 cf-section-head">
+        <h3 class="card-title mb-1">Cambiar paquete SonicPanel</h3>
+        <p class="text-secondary mb-0">
+            Seleccioná un paquete disponible directamente en SonicPanel.
+        </p>
+    </div>
+
+    <form method="post"
+          action="{{ 'serviceaudio/change_plan'|api_url }}"
+          {{ fb_api_form({message: 'Paquete SonicPanel cambiado correctamente'|trans}) }}>
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <label class="form-label">Paquete disponible</label>
+                <select class="form-select" name="package" required>
+                    <option value="">Seleccionar paquete...</option>
+                    {% for package_name, package_value in admin.serviceaudio_packages_get_pairs({
+                        server_id: service.server.id
+                    }) %}
+                        <option value="{{ package_value|e }}"
+                            {% if package_value|trim == service.package|default('')|trim %}selected{% endif %}>
+                            {{ package_value|e }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">
+                    Se modificará el paquete de la cuenta SonicPanel existente.
+                </div>
+            </div>
+        </div>
+        <input type="hidden" name="order_id" value="{{ order.id }}">
+        <div class="d-flex justify-content-end mt-3">
+            <button class="btn btn-primary" type="submit">
+                Cambiar paquete
+            </button>
+        </div>
+    </form>
+</div>
+
+    </div>
+
+
+<script nonce="{{ csp_nonce|raw }}">
+document.addEventListener('DOMContentLoaded', function () {
+    const root = document.getElementById('serviceaudio-admin-control');
+    if (!root || !window.ClientFence || !ClientFence.api || !ClientFence.api.admin) return;
+
+    const orderId = {{ order.id }};
+    const statusBox = document.getElementById('serviceaudio-admin-status');
+    const statsBox = document.getElementById('serviceaudio-admin-stats');
+    const playbackBox = document.getElementById('serviceaudio-admin-playback');
+    const refreshButton = document.getElementById('serviceaudio-admin-refresh');
+
+    const labels = {
+        status: 'Estado',
+        radio_status: 'Estado de radio',
+        autodj_status: 'Estado de AutoDJ',
+        online: 'Fuente conectada',
+        stream: 'Transmisión',
+        autodj: 'AutoDJ',
+        radio_system: 'Sistema de radio',
+        song: 'Canción',
+        artist: 'Artista',
+        title: 'Título',
+        listeners: 'Oyentes actuales',
+        peak_listeners: 'Máximo de oyentes',
+        unique_listeners: 'Oyentes únicos',
+        bitrate: 'Bitrate',
+        djusername: 'DJ conectado',
+        username: 'Usuario',
+        history: 'Historial',
+        next_song: 'Próxima canción',
+        next_songs: 'Canciones siguientes'
+    };
+
+    function statusValue(value) {
+        if (typeof value === 'boolean') return value;
+        if (typeof value === 'number') return value !== 0;
+        if (typeof value !== 'string') return null;
+
+        const normalized = value.trim().toLowerCase();
+        if (['1', 'yes', 'si', 'sí', 'true', 'online', 'on', 'enabled', 'active', 'started'].includes(normalized)) return true;
+        if (['0', 'no', 'false', 'offline', 'off', 'disabled', 'inactive', 'stopped'].includes(normalized)) return false;
+        return null;
+    }
+
+    function addBadge(container, label, value) {
+        const state = statusValue(value);
+        const line = document.createElement('div');
+        line.className = 'd-flex align-items-center justify-content-between gap-2 py-1';
+
+        const name = document.createElement('span');
+        name.className = 'text-secondary';
+        name.textContent = label;
+
+        const badge = document.createElement('span');
+        badge.className = state === true
+            ? 'badge bg-success-lt'
+            : state === false
+                ? 'badge bg-danger-lt'
+                : 'badge bg-secondary-lt';
+        badge.textContent = state === true ? 'ONLINE' : state === false ? 'OFFLINE' : 'Sin dato';
+
+        line.append(name, badge);
+        container.appendChild(line);
+    }
+
+    function addStatusCard(container, label, value) {
+        const state = statusValue(value);
+        const item = document.createElement('div');
+        item.className = 'col-6 col-md-4';
+
+        const inner = document.createElement('div');
+        inner.className = 'border rounded p-1 h-100';
+
+        const name = document.createElement('div');
+        name.className = 'text-secondary small';
+        name.textContent = label;
+
+        const badge = document.createElement('span');
+        badge.className = state === true
+            ? 'badge bg-success-lt'
+            : state === false
+                ? 'badge bg-danger-lt'
+                : 'badge bg-secondary-lt';
+        badge.textContent = state === true ? 'ONLINE' : state === false ? 'OFFLINE' : 'Sin dato';
+
+        inner.append(name, badge);
+        item.appendChild(inner);
+        container.appendChild(item);
+    }
+
+    function displayValue(value) {
+        if (value === null || value === undefined || value === '') return '-';
+        if (typeof value === 'boolean') return value ? 'Sí' : 'No';
+
+        if (Array.isArray(value)) {
+            if (!value.length) return 'Sin datos';
+            return value.slice(0, 3).map(displayValue).join(' · ')
+                + (value.length > 3 ? ' · +' + (value.length - 3) : '');
+        }
+
+        if (typeof value === 'object') {
+            const preferred = ['song', 'artist', 'title', 'name', 'username', 'djusername'];
+            const parts = preferred
+                .filter(key => value[key] !== undefined && value[key] !== null && value[key] !== '')
+                .map(key => String(value[key]));
+            return parts.length ? parts.join(' — ') : 'Información disponible';
+        }
+
+        return String(value);
+    }
+
+    function addMetric(container, key, value) {
+        const item = document.createElement('div');
+        item.className = 'col-6 col-md-4';
+
+        const inner = document.createElement('div');
+        inner.className = 'border rounded p-1 h-100';
+
+        const label = document.createElement('div');
+        label.className = 'text-secondary small';
+        label.textContent = labels[key] || key.replace(/_/g, ' ');
+
+        const content = document.createElement('div');
+        content.className = 'small fw-semibold text-break';
+        content.textContent = displayValue(value);
+
+        inner.append(label, content);
+        item.appendChild(inner);
+        container.appendChild(item);
+    }
+
+    function renderData(target, data, emptyMessage, kind) {
+        target.replaceChildren();
+
+        if (!data || typeof data !== 'object' || Object.keys(data).length === 0) {
+            target.textContent = emptyMessage;
+            return;
+        }
+
+        if (kind === 'status') {
+            const cards = document.createElement('div');
+            cards.className = 'row g-2';
+
+            const radioState = data.radio_status ?? data.radio ?? data.status ?? data.result;
+            const autodjState = data.autodj_status ?? data.autodj;
+            const username = data.username ?? data.rad_username ?? '-';
+
+            addStatusCard(cards, 'Radio', radioState);
+            addStatusCard(cards, 'AutoDJ', autodjState);
+            addMetric(cards, 'username', username);
+
+            target.appendChild(cards);
+            return;
+        }
+
+        if (kind === 'stats') {
+            if (Object.prototype.hasOwnProperty.call(data, 'online')) {
+                addBadge(target, 'Fuente conectada', data.online);
+            }
+            if (Object.prototype.hasOwnProperty.call(data, 'autodj')) {
+                addBadge(target, 'AutoDJ', data.autodj);
+            }
+
+            const metrics = document.createElement('div');
+            metrics.className = 'row g-2 mt-1';
+
+            Object.entries(data).forEach(([key, value]) => {
+                if (['online', 'autodj', 'history'].includes(key)) return;
+                addMetric(metrics, key, value);
+            });
+
+            if (Array.isArray(data.history) && data.history.length) {
+                addMetric(metrics, 'history', data.history.slice(0, 3));
+            }
+
+            if (metrics.childElementCount) target.appendChild(metrics);
+            return;
+        }
+
+        const metrics = document.createElement('div');
+        metrics.className = 'd-flex flex-column gap-2';
+
+        Object.entries(data).forEach(([key, value]) => {
+            const line = document.createElement('div');
+            line.className = 'border-bottom pb-2';
+
+            const label = document.createElement('div');
+            label.className = 'text-secondary small';
+            label.textContent = labels[key] || key.replace(/_/g, ' ');
+
+            const content = document.createElement('div');
+            content.className = 'small fw-semibold text-break';
+            content.textContent = displayValue(value);
+
+            line.append(label, content);
+            metrics.appendChild(line);
+        });
+
+        target.appendChild(metrics);
+    }
+
+    function loadData(route, target, emptyMessage) {
+        target.textContent = 'Consultando SonicPanel...';
+
+        ClientFence.api.admin.get(
+            'serviceaudio/' + route,
+            { order_id: orderId },
+            function (result) {
+                renderData(target, result, emptyMessage, route === 'radio_get_status' ? 'status' : route === 'radio_get_stats' ? 'stats' : 'playback');
+            },
+            function (error) {
+                const message = error && error.message ? error.message : '';
+
+                if (
+                    route === 'radio_get_playback'
+                    && /AutoDJ is not available for this account/i.test(message)
+                ) {
+                    target.textContent = 'No hay información de reproducción disponible. AutoDJ no está habilitado para esta cuenta.';
+                    return;
+                }
+
+                target.textContent = message || 'No se pudo consultar SonicPanel.';
+            }
+        );
+    }
+
+    function refreshAll() {
+        refreshButton.disabled = true;
+
+        loadData('radio_get_status', statusBox, 'Sin información de estado.');
+        loadData('radio_get_stats', statsBox, 'Sin estadísticas disponibles.');
+        loadData('radio_get_playback', playbackBox, 'Sin información de reproducción.');
+
+        window.setTimeout(function () {
+            refreshButton.disabled = false;
+        }, 1000);
+    }
+
+    refreshButton.addEventListener('click', refreshAll);
+
+    root.querySelectorAll('[data-sa-action]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const action = button.dataset.saAction;
+
+            if (
+                (action === 'radio_stop' || action === 'radio_restart' || action === 'autodj_stop')
+                && !window.confirm('¿Confirmás esta acción sobre la radio SonicPanel?')
+            ) {
+                return;
+            }
+
+            const originalText = button.textContent;
+            button.disabled = true;
+            button.textContent = 'Procesando...';
+
+            ClientFence.api.admin.post(
+                'serviceaudio/' + action,
+                { order_id: orderId },
+                function () {
+                    ClientFence.message('Acción ejecutada correctamente.');
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    refreshAll();
+                },
+                function (error) {
+                    ClientFence.message(
+                        error && error.message ? error.message : 'No se pudo ejecutar la acción.',
+                        'error'
+                    );
+                    button.disabled = false;
+                    button.textContent = originalText;
+                }
+            );
+        });
+    });
+});
+</script>
+
+<script nonce="{{ csp_nonce|raw }}">
+document.addEventListener('DOMContentLoaded', function () {
+    function copyText(value) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(value);
+        }
+        return new Promise(function (resolve, reject) {
+            var field = document.createElement('textarea');
+            field.value = value;
+            field.setAttribute('readonly', '');
+            field.style.position = 'fixed';
+            field.style.left = '-9999px';
+            document.body.appendChild(field);
+            field.select();
+            field.setSelectionRange(0, field.value.length);
+            var ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) {}
+            field.remove();
+            ok ? resolve() : reject(new Error('copy failed'));
+        });
+    }
+
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-serviceaudio-copy]');
+        if (!button) return;
+
+        copyText(button.dataset.serviceaudioCopy).then(function () {
+            if (window.ClientFence && typeof window.ClientFence.message === 'function') {
+                window.ClientFence.message('Copiado', 'success');
+            }
+        }).catch(function () {
+            if (window.ClientFence && typeof window.ClientFence.message === 'function') {
+                window.ClientFence.message('No se pudo copiar', 'error');
+            }
+        });
+    });
+
+    [
+        ['serviceaudio-stream-password-toggle', 'serviceaudio-stream-password-input'],
+        ['serviceaudio-panel-password-toggle', 'serviceaudio-panel-password-input']
+    ].forEach(function (pair) {
+        var button = document.getElementById(pair[0]);
+        var field = document.getElementById(pair[1]);
+        if (!button || !field) return;
+
+        button.addEventListener('click', function () {
+            var visible = field.type === 'password';
+            field.type = visible ? 'text' : 'password';
+            button.textContent = visible ? 'Ocultar' : 'Mostrar';
+        });
+    });
+});
+</script>

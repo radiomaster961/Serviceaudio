@@ -1,0 +1,179 @@
+<script nonce="{{ csp_nonce }}">
+(() => {
+    window.ClientFenceOrderProductWidgets = window.ClientFenceOrderProductWidgets || [];
+
+    const provider = {
+        states: new Map(),
+        servers: null,
+        loadingServers: false,
+
+        matches(product) {
+            return product && product.type === 'audio';
+        },
+
+        state(item) {
+            if (!this.states.has(item.key)) {
+                this.states.set(item.key, {
+                    serverId: '',
+                    plans: {},
+                    radios: [],
+                    username: '',
+                    loading: false
+                });
+            }
+            return this.states.get(item.key);
+        },
+
+        loadServers(refresh) {
+            if (this.servers !== null || this.loadingServers) return;
+            this.loadingServers = true;
+
+            ClientFence.api.admin.post('serviceaudio/server_get_pairs', {}, (data) => {
+                this.servers = data || {};
+                this.loadingServers = false;
+                if (typeof refresh === 'function') refresh();
+            }, (err) => {
+                this.servers = {};
+                this.loadingServers = false;
+                ClientFence.message(err?.message || String(err), 'error');
+                if (typeof refresh === 'function') refresh();
+            }, false);
+        },
+
+        render(item, product, refresh) {
+            this.loadServers(refresh);
+            const s = this.state(item);
+            const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+
+            const servers = Object.entries(this.servers || {});
+            const compatible = !!s.serverId;
+            const radios = Array.isArray(s.radios) ? s.radios : [];
+            const selected = radios.find(r => String(r.username) === String(s.username));
+            const alreadyUsed = s.username && window.ClientFenceOrderProductWidgets.some(w =>
+                w !== this && false
+            );
+
+            return `
+                <div class="col-12 border rounded p-3" data-serviceaudio-widget>
+                    <div class="fw-semibold mb-2">Importar radio existente de SonicPanel</div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Servidor SonicPanel</label>
+                            <select class="form-select" data-sa-field="server">
+                                <option value="">Seleccionar servidor</option>
+                                ${servers.map(([id, name]) =>
+                                    `<option value="${esc(id)}"${String(id) === String(s.serverId) ? ' selected' : ''}>${esc(name)}</option>`
+                                ).join('')}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Radio existente</label>
+                            <select class="form-select" data-sa-field="radio"${!compatible ? ' disabled' : ''}>
+                                <option value="">${compatible ? 'Seleccionar radio' : 'Elegí un servidor compatible primero'}</option>
+                                ${radios.map(r => {
+                                    const details = [r.package, r.port || r.dj_port ? 'Puerto ' + (r.port || r.dj_port) : ''].filter(Boolean).join(' · ');
+                                    const used = r.linked || this.statesHasUsername(r.username, item.key);
+                                    return `<option value="${esc(r.username)}"${used ? ' disabled' : ''}${String(r.username) === String(s.username) ? ' selected' : ''}>${esc(r.username)}${details ? ' — ' + esc(details) : ''}${used ? ' (ya vinculada)' : ''}</option>`;
+                                }).join('')}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            ${s.loading ? '<small class="text-secondary">Consultando SonicPanel…</small>' : ''}
+                            ${s.serverId && !compatible ? '<small class="text-warning">Este producto no está configurado para el servidor seleccionado.</small>' : ''}
+                            ${compatible && !radios.length && !s.loading ? '<small class="text-secondary">No se encontraron radios en este servidor.</small>' : ''}
+                            ${selected ? `<small class="text-success">Radio seleccionada: ${esc(selected.username)}. Se verificará el paquete técnico al guardar.</small>` : ''}
+                            ${s.username ? '<button type="button" class="btn btn-sm btn-outline-danger ms-2" data-sa-unlink>Desvincular radio</button>' : ''}
+                        </div>
+                    </div>
+                </div>`;
+        },
+
+        statesHasUsername(username, exceptKey) {
+            for (const [key, value] of this.states.entries()) {
+                if (String(key) !== String(exceptKey) && String(value.username) === String(username) && username) {
+                    return true;
+                }
+            }
+            return false;
+        },
+
+        handleInput(event, item, product, refresh) {
+            const field = event.target?.dataset?.saField;
+            if (!field) return false;
+
+            const s = this.state(item);
+            if (field === 'server') {
+                s.serverId = event.target.value;
+                s.plans = {};
+                s.radios = [];
+                s.username = '';
+
+                if (s.serverId) {
+                    s.loading = true;
+                    ClientFence.api.admin.post('serviceaudio/plans_get_pairs', {
+                        server_id: s.serverId
+                    }, (data) => {
+                        s.plans = data || {};
+                        s.loading = false;
+                        if (typeof refresh === 'function') refresh();
+                    }, (err) => {
+                        s.loading = false;
+                        ClientFence.message(err?.message || String(err), 'error');
+                        if (typeof refresh === 'function') refresh();
+                    }, false);
+
+                    ClientFence.api.admin.post('serviceaudio/radios_get_structure', {
+                        server_id: s.serverId
+                    }, (data) => {
+                        s.radios = Array.isArray(data?.radios) ? data.radios : [];
+                        if (typeof refresh === 'function') refresh();
+                    }, (err) => {
+                        ClientFence.message(err?.message || String(err), 'error');
+                    }, false);
+                }
+                if (typeof refresh === 'function') refresh();
+                return true;
+            }
+
+            if (field === 'radio') {
+                const username = event.target.value;
+                if (username && this.statesHasUsername(username, item.key)) {
+                    ClientFence.message('Esta radio ya está seleccionada en otro producto de esta orden.', 'error');
+                    s.username = '';
+                } else {
+                    s.username = username;
+                }
+                if (typeof refresh === 'function') refresh();
+                return true;
+            }
+            return false;
+        },
+
+        handleClick(event, item, product, refresh) {
+            if (!event.target.closest('[data-sa-unlink]')) return false;
+            this.state(item).username = '';
+            if (typeof refresh === 'function') refresh();
+            return true;
+        },
+
+        productChanged(item) {
+            // Al cambiar el producto, se descarta servidor y radio anteriores.
+            // La selección de SonicPanel solo corresponde a productos de streaming.
+            this.states.delete(item.key);
+        },
+
+        serialize(item, product, config) {
+            const s = this.state(item);
+            if (s.username) {
+                config.serviceaudio_import_existing = 1;
+                config.username = s.username;
+            }
+            return config;
+        }
+    };
+
+    window.ClientFenceOrderProductWidgets.push(provider);
+})();
+</script>

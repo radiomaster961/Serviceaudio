@@ -1,0 +1,89 @@
+<script nonce="{{ csp_nonce }}">
+(function () {
+    'use strict';
+
+    function install() {
+        const modal = document.getElementById('deleteModal');
+        if (!modal) return;
+
+        const form = modal.querySelector('form');
+        const body = modal.querySelector('.modal-body');
+        if (!form || !body) return;
+
+        let hidden = form.querySelector('input[name="delete_remote_audio"]');
+        if (!hidden) {
+            hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = 'delete_remote_audio';
+            form.appendChild(hidden);
+        }
+
+        let wrapper = body.querySelector('#serviceaudioDeleteRemoteWrapper');
+        let checkbox = wrapper
+            ? wrapper.querySelector('#delete_remote_audio')
+            : null;
+
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'serviceaudioDeleteRemoteWrapper';
+            wrapper.className = 'form-check mt-3';
+
+            checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'form-check-input';
+            checkbox.id = 'delete_remote_audio';
+            checkbox.checked = true;
+
+            const label = document.createElement('label');
+            label.className = 'form-check-label';
+            label.htmlFor = checkbox.id;
+            label.textContent = 'Eliminar también la cuenta de SonicPanel';
+
+            const help = document.createElement('div');
+            help.className = 'form-text';
+            help.textContent = 'Desmarcá esta opción para eliminar solamente el pedido de ClientFence.';
+
+            wrapper.appendChild(checkbox);
+            wrapper.appendChild(label);
+            wrapper.appendChild(help);
+            body.appendChild(wrapper);
+        }
+
+        const syncValue = function () {
+            hidden.value = checkbox.checked ? '1' : '0';
+        };
+
+        checkbox.onchange = syncValue;
+        syncValue();
+
+        if (form.dataset.serviceaudioSubmitGuard !== '1') {
+            form.addEventListener('submit', syncValue, true);
+            form.addEventListener('formdata', function (event) {
+                event.formData.set(
+                    'delete_remote_audio',
+                    checkbox.checked ? '1' : '0'
+                );
+            });
+            form.dataset.serviceaudioSubmitGuard = '1';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', install);
+    document.addEventListener('show.bs.modal', function (event) {
+        if (event.target && event.target.id === 'deleteModal') install();
+    });
+    document.addEventListener('shown.bs.modal', function (event) {
+        if (event.target && event.target.id === 'deleteModal') install();
+    });
+
+    const observer = new MutationObserver(install);
+    if (document.body) {
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+    }
+
+    install();
+})();
+</script>

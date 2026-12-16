@@ -1,0 +1,759 @@
+<div class="card mb-4" id="serviceaudio-manage-{{ order.id }}" data-order-id="{{ order.id }}">
+    <div class="card-header py-2">
+        <h1 class="h5 mb-1 d-flex align-items-center gap-2">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9"/><path d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5"/>
+                <circle cx="12" cy="9" r="2"/><path d="M16.2 4.8c2 2 2.26 5.11.8 7.47"/>
+                <path d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/><path d="M9.5 18h5"/><path d="m8 22 4-11 4 11"/>
+            </svg>
+            <span>Administrar servicio de streaming</span>
+        </h1>
+        <div class="small text-secondary">Detalles de tu servicio de streaming de audio</div>
+    </div>
+
+    <div class="card-body p-2 p-md-3">
+        <style nonce="{{ csp_nonce }}">
+            #serviceaudio-manage-{{ order.id }} .serviceaudio-tabs-scroll {
+                overflow-x: auto;
+                overflow-y: hidden;
+                white-space: nowrap;
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+                overscroll-behavior-x: none;
+                -webkit-overflow-scrolling: auto;
+            }
+            #serviceaudio-manage-{{ order.id }} .serviceaudio-tabs-scroll::-webkit-scrollbar {
+                display: none;
+                width: 0;
+                height: 0;
+            }
+            #serviceaudio-manage-{{ order.id }} .serviceaudio-tabs-scroll .nav-link {
+                color: var(--pal-accent);
+                white-space: nowrap;
+                background: transparent !important;
+                border-color: transparent;
+                border-bottom: 2px solid transparent;
+                transition: color .2s, border-color .2s;
+            }
+            #serviceaudio-manage-{{ order.id }} .serviceaudio-tabs-scroll .nav-link:hover {
+                color: var(--pal-brand);
+                background: transparent !important;
+            }
+            #serviceaudio-manage-{{ order.id }} .serviceaudio-tabs-scroll .nav-link.active {
+                color: var(--pal-brand);
+                background: transparent !important;
+                border-color: transparent;
+                border-bottom: 2px solid var(--pal-accent);
+                box-shadow: none;
+            }
+            #serviceaudio-manage-{{ order.id }} .serviceaudio-fact-card .card-body {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: .25rem;
+                padding: .35rem .65rem;
+            }
+            #serviceaudio-manage-{{ order.id }} .serviceaudio-fact-label {
+                display: inline;
+                font-size: .78rem;
+                color: var(--bs-secondary-color);
+                margin: 0 .2rem 0 0;
+            }
+            #serviceaudio-manage-{{ order.id }} .serviceaudio-fact-card .card-body > .d-flex {
+                display: inline-flex !important;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: .35rem !important;
+                min-width: 0;
+                max-width: 100%;
+            }
+            #serviceaudio-manage-{{ order.id }} .serviceaudio-fact-value {
+                overflow-wrap: anywhere;
+                min-width: 0;
+            }
+            #serviceaudio-manage-{{ order.id }} .serviceaudio-fact-card .btn {
+                flex: 0 0 auto;
+            }
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-stats] table,
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-status] table {
+                display: block;
+                width: 100%;
+                border: 0;
+                border-collapse: separate;
+                border-spacing: 0;
+                margin-bottom: 0;
+            }
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-stats] tbody,
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-status] tbody {
+                display: grid;
+                gap: .4rem;
+            }
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-stats] tr,
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-status] tr {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                width: 100%;
+                background: var(--bs-tertiary-bg);
+                border: 1px solid var(--bs-border-color);
+                border-radius: var(--bs-border-radius);
+            }
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-stats] th,
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-stats] td,
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-status] th,
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-status] td {
+                display: block;
+                width: auto;
+                border: 0;
+                background: transparent;
+                padding: .35rem .65rem;
+            }
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-stats] th,
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-status] th {
+                flex: 0 0 auto;
+                padding-right: .2rem;
+            }
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-stats] td,
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-status] td {
+                flex: 1 1 auto;
+                min-width: 0;
+                padding-left: .15rem;
+            }
+        
+            
+            
+            /* serviceaudio-mobile-flat-only */
+            @media (max-width: 991.98px) {
+                #serviceaudio-details-{{ order.id }} .serviceaudio-fact-card {
+                    background: transparent !important;
+                    border: 0 !important;
+                    border-bottom: 1px solid var(--bs-border-color) !important;
+                    border-radius: 0 !important;
+                    box-shadow: none !important;
+                }
+
+                #serviceaudio-details-{{ order.id }} .serviceaudio-fact-card .card-body {
+                    background: transparent !important;
+                }
+            }
+
+            
+            /* serviceaudio-desktop-flat-only */
+            @media (min-width: 992px) {
+                #serviceaudio-details-{{ order.id }} .serviceaudio-fact-card {
+                    position: relative;
+                    background: transparent !important;
+                    border: 0 !important;
+                    border-radius: 0 !important;
+                    box-shadow: none !important;
+                }
+
+                #serviceaudio-details-{{ order.id }} .serviceaudio-fact-card .card-body {
+                    background: transparent !important;
+                }
+
+                #serviceaudio-details-{{ order.id }} .serviceaudio-fact-card::after {
+                    content: "";
+                    position: absolute;
+                    left: -.25rem;
+                    right: -.25rem;
+                    bottom: 0;
+                    border-bottom: 1px solid var(--bs-border-color);
+                    pointer-events: none;
+                }
+            }
+
+            /* serviceaudio-desktop-balanced-layout */
+            @media (min-width: 768px) {
+                #serviceaudio-details-{{ order.id }} > .row.g-2 {
+                    align-items: stretch;
+                }
+
+                #serviceaudio-details-{{ order.id }} > .row.g-2 > .col-12.col-lg-6 {
+                    flex: 0 0 50%;
+                    width: 50%;
+                    max-width: 50%;
+                }
+
+                #serviceaudio-details-{{ order.id }} > .row.g-2 > .col-12.col-lg-6:nth-child(9),
+                #serviceaudio-details-{{ order.id }} > .row.g-2 > .col-12.col-lg-6:nth-child(10) {
+                    flex: 0 0 100%;
+                    width: 100%;
+                    max-width: 100%;
+                }
+
+                #serviceaudio-details-{{ order.id }} > .row.g-2 > .col-12.col-lg-6:nth-child(10) .serviceaudio-fact-value {
+                    flex: 0 1 auto;
+                    width: auto;
+                }
+
+                #serviceaudio-details-{{ order.id }} .serviceaudio-fact-card {
+                    height: 100%;
+                }
+
+                #serviceaudio-details-{{ order.id }} .serviceaudio-fact-card .card-body {
+                    display: block;
+                    min-width: 0;
+                    padding: .75rem 1rem;
+                }
+
+                #serviceaudio-details-{{ order.id }} .serviceaudio-fact-label {
+                    display: block;
+                    margin: 0 0 .3rem !important;
+                    line-height: 1.25;
+                }
+
+                #serviceaudio-details-{{ order.id }} .serviceaudio-fact-card .card-body > .d-flex {
+                    display: flex !important;
+                    flex-direction: row;
+                    flex-wrap: nowrap;
+                    align-items: center;
+                    gap: .5rem !important;
+                    width: 100%;
+                    min-width: 0;
+                    max-width: 100%;
+                }
+
+                #serviceaudio-details-{{ order.id }} .serviceaudio-fact-card .d-flex .serviceaudio-fact-value {
+                    flex: 1 1 auto;
+                    min-width: 0;
+                    overflow-wrap: anywhere;
+                }
+
+                #serviceaudio-details-{{ order.id }} .serviceaudio-fact-card .d-flex input {
+                    flex: 0 1 160px;
+                    width: 160px;
+                    max-width: 160px;
+                }
+
+                #serviceaudio-details-{{ order.id }} .serviceaudio-fact-card .btn {
+                    flex: 0 0 auto;
+                    white-space: nowrap;
+                }
+            }
+
+            
+            /* serviceaudio-stats-status-flat-v1 */
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-stats] tbody,
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-status] tbody {
+                gap: 0 !important;
+            }
+
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-stats] tr,
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-status] tr {
+                background: transparent !important;
+                border: 0 !important;
+                border-bottom: 1px solid var(--bs-border-color) !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+            }
+
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-stats] tr th,
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-stats] tr td,
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-status] tr th,
+            #serviceaudio-manage-{{ order.id }} [data-serviceaudio-status] tr td {
+                background: transparent !important;
+            }
+
+            @media (max-width: 991.98px) {
+                #serviceaudio-details-{{ order.id }} .serviceaudio-fact-card {
+                    position: relative;
+                    border-bottom: 0 !important;
+                }
+
+                #serviceaudio-details-{{ order.id }} .serviceaudio-fact-card::after {
+                    content: "";
+                    position: absolute;
+                    left: -.25rem;
+                    right: -.25rem;
+                    bottom: 0;
+                    border-bottom: 1px solid var(--bs-border-color);
+                    pointer-events: none;
+                }
+            }
+
+            @media (min-width: 992px) {
+                #serviceaudio-details-{{ order.id }} .serviceaudio-fact-card::after {
+                    left: -.25rem;
+                    right: -.25rem;
+                }
+            }
+
+</style>
+
+        <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+            <symbol id="radio-tower" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9"/>
+                <path d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5"/>
+                <circle cx="12" cy="9" r="2"/>
+                <path d="M16.2 4.8c2 2 2.26 5.11.8 7.47"/>
+                <path d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/>
+                <path d="M9.5 18h5"/>
+                <path d="m8 22 4-11 4 11"/>
+            </symbol>
+            <symbol id="chart-no-axes-column-increasing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 21v-6"/>
+                <path d="M12 21V9"/>
+                <path d="M19 21V3"/>
+            </symbol>
+            <symbol id="audio-lines" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 10v3"/>
+                <path d="M6 6v11"/>
+                <path d="M10 3v18"/>
+                <path d="M14 8v7"/>
+                <path d="M18 5v13"/>
+                <path d="M22 10v3"/>
+            </symbol>
+            <symbol id="circle-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"/>
+                <circle cx="12" cy="12" r="10"/>
+            </symbol>
+        </svg>
+
+        <ul class="nav nav-tabs mb-3 flex-nowrap serviceaudio-tabs-scroll" role="tablist">
+            <li class="nav-item" role="presentation">
+                <a class="nav-link active" data-bs-toggle="tab" href="#serviceaudio-details-{{ order.id }}" role="tab" aria-selected="true">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#radio-tower"/></svg> Conexión
+                </a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link" data-bs-toggle="tab" href="#serviceaudio-stats-{{ order.id }}" role="tab" aria-selected="false">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#chart-no-axes-column-increasing"/></svg> Estadísticas
+                </a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link" data-bs-toggle="tab" href="#serviceaudio-status-{{ order.id }}" role="tab" aria-selected="false">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#circle-check"/></svg> Estado
+                </a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link" data-bs-toggle="tab" href="#serviceaudio-autodj-{{ order.id }}" role="tab" aria-selected="false">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#audio-lines"/></svg> AutoDJ
+                </a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link" data-bs-toggle="tab" href="#serviceaudio-playback-{{ order.id }}" role="tab" aria-selected="false">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#circle-play"/></svg> Reproducción
+                </a>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="serviceaudio-details-{{ order.id }}" role="tabpanel">
+                <h3 class="h6 mb-2">Datos de conexión</h3>
+                <div class="row g-2">
+                    <div class="col-12 col-lg-6">
+                        <div class="card h-100 serviceaudio-fact-card"><div class="card-body">
+                            <span class="serviceaudio-fact-label">Plan:</span>
+                            <strong class="serviceaudio-fact-value">{{ service.plan_name|default(order.title)|e }}</strong>
+                        </div></div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="card h-100 serviceaudio-fact-card"><div class="card-body">
+                            <span class="serviceaudio-fact-label">Oyentes:</span>
+                            <strong class="serviceaudio-fact-value">{{ service.listeners|default('-')|e }}</strong>
+                        </div></div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="card h-100 serviceaudio-fact-card"><div class="card-body">
+                            <span class="serviceaudio-fact-label">Bitrate:</span>
+                            <strong class="serviceaudio-fact-value">{% if service.bitrate %}{{ service.bitrate|replace({' Kbps': '', 'kbps': '', 'Kbps': '', 'k': '', 'K': ''})|e }} Kbps{% else %}-{% endif %}</strong>
+                        </div></div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="card h-100 serviceaudio-fact-card"><div class="card-body">
+                            <span class="serviceaudio-fact-label">AutoDJ:</span>
+                            <strong class="serviceaudio-fact-value">{% if service.autodj is defined and service.autodj != '' %}{% if service.autodj == '1' or service.autodj == 1 or service.autodj == 'true' or service.autodj == 'Sí' or service.autodj == 'Si' %}Sí{% else %}No{% endif %}{% else %}-{% endif %}</strong>
+                        </div></div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="card h-100 serviceaudio-fact-card"><div class="card-body">
+                            <span class="serviceaudio-fact-label">Almacenamiento:</span>
+                            <strong class="serviceaudio-fact-value">{% if service.storage is defined and service.storage != '' %}{{ service.storage|e }} MB{% else %}-{% endif %}</strong>
+                        </div></div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="card h-100 serviceaudio-fact-card"><div class="card-body">
+                            <span class="serviceaudio-fact-label">Servidor:</span>
+                            <strong class="serviceaudio-fact-value">{{ service.server.name|default('-')|e }}</strong>
+                        </div></div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="card h-100 serviceaudio-fact-card"><div class="card-body">
+                            <span class="serviceaudio-fact-label">IP:</span>
+                            <strong class="serviceaudio-fact-value">{% if service.ip %}{{ service.ip|e }}{% else %}-{% endif %}</strong>
+                        </div></div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="card h-100 serviceaudio-fact-card"><div class="card-body">
+                            <div class="serviceaudio-fact-label mb-1">Hostname</div>
+                            {% if service.hostname|default(service.server.hostname) %}
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <strong class="serviceaudio-fact-value">{{ service.hostname|default(service.server.hostname)|e }}</strong>
+                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-bf-copy="{{ service.hostname|default(service.server.hostname)|e('html_attr') }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg> Copiar</button>
+                                </div>
+                            {% else %}-{% endif %}
+                        </div></div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="card h-100 serviceaudio-fact-card"><div class="card-body">
+                            <span class="serviceaudio-fact-label">Puerto:</span>
+                            {% if service.port %}
+                                <strong class="serviceaudio-fact-value">{{ service.port|e }}</strong>
+                                <button class="btn btn-sm btn-outline-secondary ms-1" type="button" data-bf-copy="{{ service.port|e('html_attr') }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg> Copiar</button>
+                            {% else %}-{% endif %}
+                        </div></div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="card h-100 serviceaudio-fact-card"><div class="card-body">
+                            <div class="serviceaudio-fact-label mb-1">URL de transmisión</div>
+                            {% if service.stream_url %}
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <a class="serviceaudio-fact-value" href="{{ service.stream_url|e }}" target="_blank" rel="noopener noreferrer">{{ service.stream_url|e }}</a>
+                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-bf-copy="{{ service.stream_url|e('html_attr') }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg> Copiar</button>
+                                </div>
+                            {% else %}-{% endif %}
+                        </div></div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="card h-100 serviceaudio-fact-card"><div class="card-body">
+                            <span class="serviceaudio-fact-label">Usuario:</span>
+                            {% if service.username %}
+                                <strong class="serviceaudio-fact-value">{{ service.username|e }}</strong>
+                                <button class="btn btn-sm btn-outline-secondary ms-1" type="button" data-bf-copy="{{ service.username|e('html_attr') }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg> Copiar</button>
+                            {% else %}-{% endif %}
+                        </div></div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="card h-100 serviceaudio-fact-card"><div class="card-body">
+                            <div class="serviceaudio-fact-label mb-1">Contraseña de streaming</div>
+                            {% if service.stream_password %}
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <input type="text" class="form-control form-control-sm"
+                                        id="serviceaudio-client-stream-password"
+                                        value="{{ service.stream_password|e }}" readonly style="max-width:160px;">
+                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-bf-copy="{{ service.stream_password|e('html_attr') }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg> Copiar</button>
+                                </div>
+                            {% else %}-{% endif %}
+                        </div></div>
+                    </div>
+                </div>
+
+                {% if service.login_url %}
+                    <div class="mt-3">
+                        <a href="{{ service.login_url|e }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                            Ingresar al panel de SonicPanel
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="tab-pane fade" id="serviceaudio-stats-{{ order.id }}" role="tabpanel">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <h3 class="h5 mb-0">Estadísticas en vivo</h3>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-serviceaudio-refresh="stats">Actualizar</button>
+                </div>
+                <div data-serviceaudio-stats class="text-secondary">Cargando estadísticas…</div>
+            </div>
+
+            <div class="tab-pane fade" id="serviceaudio-status-{{ order.id }}" role="tabpanel">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <h3 class="h5 mb-0">Estado de la radio</h3>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-serviceaudio-refresh="status">Actualizar</button>
+                </div>
+                <div data-serviceaudio-status class="mb-0">Consultando estado…</div>
+            </div>
+
+            <div class="tab-pane fade" id="serviceaudio-autodj-{{ order.id }}" role="tabpanel">
+                <h3 class="h5">AutoDJ</h3>
+                {% if service.autodj is defined and service.autodj in ['1', 1, 'true', 'Sí', 'Si', 'yes', 'included', 'ilimitado'] %}
+                    <p class="text-secondary">AutoDJ incluido en tu plan. Aquí podrás consultar la programación disponible.</p>
+                    <div data-serviceaudio-autodj class="text-secondary">Consultando información…</div>
+                {% else %}
+                    <div class="alert alert-secondary mb-0">AutoDJ no está incluido en tu plan contratado.</div>
+                {% endif %}
+            </div>
+
+            <div class="tab-pane fade" id="serviceaudio-playback-{{ order.id }}" role="tabpanel">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <h3 class="h5 mb-0">Reproducción y próximas canciones</h3>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-serviceaudio-refresh="playback">Actualizar</button>
+                </div>
+                {% if service.autodj is defined and service.autodj in ['1', 1, 'true', 'Sí', 'Si', 'yes', 'included', 'ilimitado'] %}
+                    <div data-serviceaudio-playback class="mb-0">Consultando reproducción…</div>
+                {% else %}
+                    <div class="alert alert-secondary mb-0">La información de programación AutoDJ no está disponible porque tu plan no lo incluye.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block js %}
+<script nonce="{{ csp_nonce }}">
+(() => {
+    const root = document.getElementById('serviceaudio-manage-{{ order.id }}');
+    if (!root || root.dataset.serviceaudioReady) return;
+    root.dataset.serviceaudioReady = '1';
+
+    const orderId = root.dataset.orderId;
+    const call = (method) => new Promise((resolve, reject) => {
+        ClientFence.api.client.post(
+            `serviceaudio/${method}`,
+            { order_id: orderId },
+            resolve,
+            reject,
+            false
+        );
+    });
+
+    const showError = (element, error) => {
+        if (element) {
+            element.textContent = error?.message || 'No se pudo consultar la información.';
+            element.className = 'alert alert-warning mb-0';
+        }
+    };
+
+    const badge = (value, label) => {
+        const el = document.createElement('span');
+        const state = String(value ?? '').trim().toLowerCase();
+        const online = ['true', '1', 'yes', 'si', 'sí', 'online', 'active', 'activo', 'enabled'].includes(state);
+        const offline = ['false', '0', 'no', 'offline', 'inactive', 'inactivo', 'disabled'].includes(state);
+        el.className = 'badge ' + (online ? 'bg-success' : offline ? 'bg-danger' : 'bg-secondary');
+        el.textContent = label || String(value);
+        return el;
+    };
+
+    const isEmpty = (value) =>
+        value === undefined || value === null || value === '';
+
+    const displayValue = (value) => {
+        if (isEmpty(value)) return '—';
+        if (typeof value === 'boolean') return value ? 'Sí' : 'No';
+        if (typeof value === 'object') return '';
+        return String(value);
+    };
+
+    const statsBox = root.querySelector('[data-serviceaudio-stats]');
+    const statusBox = root.querySelector('[data-serviceaudio-status]');
+    const autodjBox = root.querySelector('[data-serviceaudio-autodj]');
+    const playbackBox = root.querySelector('[data-serviceaudio-playback]');
+
+    const addRow = (body, label, value, state = false) => {
+        if (isEmpty(value)) return;
+        const tr = document.createElement('tr');
+        const th = document.createElement('th');
+        const td = document.createElement('td');
+        th.textContent = label;
+        if (state) {
+            const stateLabel = typeof value === 'boolean' ? (value ? 'Sí' : 'No') : undefined;
+            td.append(badge(value, stateLabel));
+        } else {
+            td.textContent = displayValue(value);
+        }
+        tr.append(th, td);
+        body.append(tr);
+    };
+
+    const renderHistory = (container, history) => {
+        const heading = document.createElement('h4');
+        heading.className = 'h6 mt-3';
+        heading.textContent = 'Historial reciente';
+        container.append(heading);
+
+        if (!Array.isArray(history) || history.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'text-secondary mb-0';
+            empty.textContent = 'Sin historial disponible.';
+            container.append(empty);
+            return;
+        }
+
+        const list = document.createElement('ul');
+        list.className = 'list-group list-group-flush';
+
+        history.slice(0, 5).forEach((item) => {
+            const li = document.createElement('li');
+            li.className = 'list-group-item px-0';
+
+            if (typeof item === 'string' || typeof item === 'number') {
+                li.textContent = String(item);
+            } else if (item && typeof item === 'object') {
+                const title = item.title || item.song || item.name || item.track || '';
+                const artist = item.artist || item.author || '';
+                li.textContent = [artist, title].filter(Boolean).join(' — ') || 'Información de canción no disponible';
+            } else {
+                return;
+            }
+            list.append(li);
+        });
+
+        if (list.children.length) container.append(list);
+        else {
+            const empty = document.createElement('p');
+            empty.className = 'text-secondary mb-0';
+            empty.textContent = 'Sin historial disponible.';
+            container.append(empty);
+        }
+    };
+
+    const loadStats = async () => {
+        if (!statsBox) return;
+        statsBox.textContent = 'Actualizando…';
+        try {
+            const data = await call('get_stats');
+            const table = document.createElement('table');
+            table.className = 'table table-sm table-bordered align-middle';
+            const body = document.createElement('tbody');
+
+            addRow(body, 'Fuente conectada', data.online, true);
+            addRow(body, 'Transmisión', data.stream, true);
+            addRow(body, 'Sistema', data.radio_system);
+            addRow(body, 'Canción actual', data.song);
+            addRow(body, 'Artista', data.artist);
+            addRow(body, 'Título', data.title);
+            addRow(body, 'Oyentes actuales', data.listeners);
+            addRow(body, 'Pico de oyentes', data.peak_listeners);
+            addRow(body, 'Oyentes únicos', data.unique_listeners);
+            addRow(body, 'Bitrate', isEmpty(data.bitrate) ? data.bitrate : `${data.bitrate} Kbps`);
+            addRow(body, 'DJ conectado', data.djusername || 'No hay DJ conectado');
+
+            table.append(body);
+            statsBox.replaceChildren();
+
+            if (body.children.length) statsBox.append(table);
+            else {
+                const empty = document.createElement('p');
+                empty.className = 'text-secondary';
+                empty.textContent = 'No hay estadísticas disponibles en este momento.';
+                statsBox.append(empty);
+            }
+
+            renderHistory(statsBox, data.history);
+        } catch (error) {
+            showError(statsBox, error);
+        }
+    };
+
+    const loadStatus = async () => {
+        if (!statusBox) return;
+        statusBox.textContent = 'Consultando estado…';
+        try {
+            const data = await call('get_status');
+            statusBox.replaceChildren();
+
+            const table = document.createElement('table');
+            table.className = 'table table-sm table-bordered align-middle mb-0';
+            const body = document.createElement('tbody');
+
+            addRow(body, 'Estado de la radio', data.radio, true);
+            addRow(body, 'Estado de AutoDJ', data.autodj, true);
+
+            if (!body.children.length) {
+                const message = document.createElement('p');
+                message.className = 'text-secondary mb-0';
+                message.textContent = 'No hay información de estado disponible.';
+                statusBox.append(message);
+            } else {
+                table.append(body);
+                statusBox.append(table);
+            }
+        } catch (error) {
+            showError(statusBox, error);
+        }
+    };
+
+    const renderPlaybackData = (container, data) => {
+        container.replaceChildren();
+
+        if (data && data.available === false) {
+            const message = document.createElement('p');
+            message.className = 'text-secondary mb-0';
+            message.textContent = data.message || 'AutoDJ no está disponible en tu plan.';
+            container.append(message);
+            return;
+        }
+
+        const renderSong = (heading, songData) => {
+            if (!songData || (Array.isArray(songData) && songData.length === 0)) return false;
+
+            const section = document.createElement('div');
+            section.className = 'mb-3';
+            const title = document.createElement('h4');
+            title.className = 'h6';
+            title.textContent = heading;
+            section.append(title);
+
+            const list = document.createElement('ul');
+            list.className = 'list-group list-group-flush';
+
+            const items = Array.isArray(songData) ? songData : [songData];
+            items.forEach((item) => {
+                const li = document.createElement('li');
+                li.className = 'list-group-item px-0';
+
+                if (typeof item === 'string') {
+                    li.textContent = item;
+                } else if (item && typeof item === 'object') {
+                    const song = item.song || item.title || item.name || '';
+                    const artist = item.artist || item.author || '';
+                    const text = [artist, song].filter(Boolean).join(' — ');
+                    li.textContent = text || 'Información de canción no disponible';
+                } else {
+                    return;
+                }
+                list.append(li);
+            });
+
+            if (!list.children.length) return false;
+            section.append(list);
+            container.append(section);
+            return true;
+        };
+
+        const current = renderSong('Próxima canción', data?.next_song);
+        const queue = renderSong('Próximas canciones', data?.next_songs);
+
+        if (!current && !queue) {
+            const empty = document.createElement('p');
+            empty.className = 'text-secondary mb-0';
+            empty.textContent = 'No hay canciones programadas para mostrar.';
+            container.append(empty);
+        }
+    };
+
+    const loadPlayback = async () => {
+        if (!playbackBox && !autodjBox) return;
+        try {
+            const data = await call('get_playback');
+            if (playbackBox) renderPlaybackData(playbackBox, data);
+            if (autodjBox) {
+                autodjBox.replaceChildren();
+                const message = document.createElement('p');
+                message.className = 'text-secondary mb-0';
+                message.textContent = data?.available
+                    ? 'AutoDJ está incluido en tu plan contratado.'
+                    : (data?.message || 'No hay información de AutoDJ disponible.');
+                autodjBox.append(message);
+            }
+        } catch (error) {
+            showError(playbackBox, error);
+            showError(autodjBox, error);
+        }
+    };
+
+    root.querySelectorAll('[data-serviceaudio-refresh]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const action = button.dataset.serviceaudioRefresh;
+            if (action === 'stats') loadStats();
+            if (action === 'status') loadStatus();
+            if (action === 'playback') loadPlayback();
+        });
+    });
+
+    loadStats();
+    loadStatus();
+    if (playbackBox || autodjBox) loadPlayback();
+})();
+</script>
+{% endblock %}

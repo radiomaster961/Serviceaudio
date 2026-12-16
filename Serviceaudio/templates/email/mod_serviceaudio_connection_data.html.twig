@@ -1,0 +1,81 @@
+{% block subject %}[{{ guest.system_company.name }}] Datos de acceso de tu servicio de streaming{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="{{ locale }}" dir="{{ dir }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<title>Datos de acceso de tu servicio de streaming</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f1f4f8;">
+<div style="display:none;max-height:0;overflow:hidden;">Te enviamos nuevamente los datos de tu servicio de streaming.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f1f4f8;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background-color:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+<tr><td style="padding:20px 32px;border-bottom:3px solid {{ guest.system_company.brand_color|default('#2563eb') }};">
+{% if guest.system_company.logo_url_email|default('') %}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+<tr><td bgcolor="#ffffff" style="padding:8px 14px;background-color:#ffffff;border-radius:12px;">
+<img src="{{ guest.system_company.logo_url_email }}" alt="{{ guest.system_company.name }}" height="40" style="display:block;height:40px;width:auto;border:0;">
+</td></tr>
+</table>
+{% else %}
+<span style="font-family:Arial,sans-serif;font-size:20px;font-weight:bold;color:#0f172a;">{{ guest.system_company.name }}</span>
+{% endif %}
+</td></tr>
+<tr><td style="padding:32px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:#334155;">
+<h1 style="margin:0 0 16px;font-size:22px;line-height:30px;color:#0f172a;">¡Estos son los datos de tu radio!</h1>
+<p style="margin:0 0 16px;">Hola {{ c.first_name|default('') }} {{ c.last_name|default('') }},</p>
+<p style="margin:0 0 20px;">Te enviamos nuevamente los datos de transmisión y acceso al panel de SonicPanel de tu servicio <strong>{{ order.title|default('Streaming de audio') }}</strong>, para que puedas consultarlos cuando los necesites.</p>
+
+<h2 style="margin:24px 0 12px;font-size:17px;color:#0f172a;">Características del servicio</h2>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;font-size:14px;line-height:22px;">
+<tr><td style="padding:14px 18px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td style="padding:4px 8px 4px 0;color:#64748b;">Plan</td><td align="right" style="padding:4px 0;font-weight:bold;">{{ service.plan_name|default('-') }}</td></tr>
+<tr><td style="padding:4px 8px 4px 0;color:#64748b;">Oyentes</td><td align="right" style="padding:4px 0;">{{ service.listeners|default('-') }}</td></tr>
+<tr><td style="padding:4px 8px 4px 0;color:#64748b;">Calidad</td><td align="right" style="padding:4px 0;">{{ service.bitrate|default('-') }} Kbps</td></tr>
+<tr><td style="padding:4px 8px 4px 0;color:#64748b;">AutoDJ</td><td align="right" style="padding:4px 0;">{{ service.autodj|default('-') }}</td></tr>
+<tr><td style="padding:4px 8px 4px 0;color:#64748b;">Almacenamiento</td><td align="right" style="padding:4px 0;">{{ service.storage|default('0') }} MB</td></tr>
+</table>
+</td></tr></table>
+
+<h2 style="margin:24px 0 12px;font-size:17px;color:#0f172a;">Datos de transmisión</h2>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;font-size:14px;line-height:22px;">
+<tr><td style="padding:14px 18px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td style="padding:4px 8px 4px 0;color:#64748b;">Servidor</td><td align="right" style="padding:4px 0;">{{ service.server.name|default('-') }}</td></tr>
+<tr><td style="padding:4px 8px 4px 0;color:#64748b;">Hostname</td><td align="right" style="padding:4px 0;">{{ service.hostname|default('-') }}</td></tr>
+<tr><td style="padding:4px 8px 4px 0;color:#64748b;">Puerto</td><td align="right" style="padding:4px 0;">{{ service.port|default('-') }}</td></tr>
+<tr><td style="padding:4px 8px 4px 0;color:#64748b;">Usuario</td><td align="right" style="padding:4px 0;">{{ service.username|default('-') }}</td></tr>
+<tr><td style="padding:4px 8px 4px 0;color:#64748b;">Contraseña de transmisión</td><td align="right" style="padding:4px 0;font-weight:bold;">{{ service.stream_password|default('No disponible') }}</td></tr>
+<tr><td style="padding:4px 8px 4px 0;color:#64748b;">URL del stream</td><td align="right" style="padding:4px 0;word-break:break-all;">{{ service.stream_url|default('-') }}</td></tr>
+</table>
+</td></tr></table>
+
+<h2 style="margin:24px 0 12px;font-size:17px;color:#0f172a;">Acceso al panel de SonicPanel</h2>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;font-size:14px;line-height:22px;">
+<tr><td style="padding:14px 18px;">
+<p style="margin:4px 0;"><strong>Usuario:</strong> {{ service.username|default('-') }}</p>
+<p style="margin:4px 0;"><strong>Contraseña del panel:</strong> {{ service.stream_password|default('No disponible') }}</p>
+</td></tr></table>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;">
+<tr><td style="border-radius:6px;background-color:{{ guest.system_company.brand_color|default('#2563eb') }};">
+<a href="{{ service.login_url|default('#') }}" target="_blank" style="display:inline-block;padding:12px 28px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;color:{{ guest.system_company.brand_text|default('#ffffff') }};text-decoration:none;">Ingresar a SonicPanel</a>
+</td></tr></table>
+
+<p style="margin:0 0 16px;">Te recomendamos guardar este correo en un lugar seguro. La misma contraseña se utiliza para la transmisión y para ingresar al panel de SonicPanel. Podés cambiarla desde tu panel de SonicPanel.</p>
+<p style="margin:0;">{{ guest.system_email.signature }}</p>
+</td></tr>
+<tr><td style="padding:20px 32px;border-top:1px solid #e2e8f0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#94a3b8;">
+{{ guest.system_company.name }}{% if guest.system_company.address_1|default('') %} &middot; {{ guest.system_company.address_1 }}{% endif %}<br>
+<a href="{{ 'login'|url(query: {'email': c.email|default('')}, area: 'client') }}" target="_blank" style="color:#64748b;">Área de clientes</a>{% if guest.system_company.email|default('') %} &middot; <a href="mailto:{{ guest.system_company.email }}" style="color:#64748b;">{{ guest.system_company.email }}</a>{% endif %}
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
+{% endblock %}

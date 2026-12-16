@@ -1,0 +1,213 @@
+{% import 'macro_functions.html.twig' as mf %}
+{% set config = product.config|default({}) %}
+{% set server_id = config['server_id'] is defined ? config['server_id'] : '' %}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Streaming de audio</h3>
+    </div>
+
+    <div class="card-body">
+        <form method="post"
+              action="{{ 'product/update_config'|api_url }}"
+              {{ fb_api_form({message: 'Configuración de streaming actualizada'}) }}
+              id="audio-streaming-settings-form">
+
+            <h5 class="mb-3">Información comercial del plan</h5>
+
+            <div class="form-group">
+                <label for="audio-plan-name">Nombre del plan</label>
+                <input type="text"
+                       class="form-control"
+                       id="audio-plan-name"
+                       name="config[plan_name]"
+                       value="{{ config.plan_name|default(product.title|default('')) }}"
+                       placeholder="Ejemplo: Streaming V11">
+                <small class="form-text text-muted">
+                    Nombre comercial que verá el cliente.
+                </small>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <label for="audio-listeners">Oyentes máximos</label>
+                    <input type="number"
+                           min="1"
+                           class="form-control"
+                           id="audio-listeners"
+                           name="config[listeners]"
+                           value="{{ config.listeners|default('') }}"
+                           placeholder="Ejemplo: 300">
+                </div>
+
+                <div class="form-group col-md-6">
+                    <label for="audio-bitrate">Bitrate</label>
+                    <input type="text"
+                           class="form-control"
+                           id="audio-bitrate"
+                           name="config[bitrate]"
+                           value="{{ config.bitrate|default('') }}"
+                           placeholder="Ejemplo: 128K">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <label for="audio-autodj">AutoDJ</label>
+                    <select class="form-control"
+                            id="audio-autodj"
+                            name="config[autodj]">
+                        <option value="0"
+                            {% if config.autodj|default('0') == '0' %}selected{% endif %}>
+                            No
+                        </option>
+                        <option value="1"
+                            {% if config.autodj|default('0') == '1' %}selected{% endif %}>
+                            Sí
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group col-md-6">
+                    <label for="audio-storage">Almacenamiento</label>
+                    <input type="text"
+                           class="form-control"
+                           id="audio-storage"
+                           name="config[storage]"
+                           value="{{ config.storage|default('') }}"
+                           placeholder="Ejemplo: 1 GB">
+                </div>
+            </div>
+
+            <hr>
+
+            <h5 class="mb-3">Configuración de SonicPanel</h5>
+
+            <div class="form-group">
+                <label for="audio-server">Servidor SonicPanel</label>
+                {{ mf.selectbox(
+                    'config[server_id]',
+                    admin.serviceaudio_server_get_pairs,
+                    server_id,
+                    0,
+                    'Seleccione un servidor'
+                ) }}
+                <small class="form-text text-muted">
+                    Seleccione el servidor SonicPanel donde se crearán las cuentas.
+                </small>
+            </div>
+
+            {% if server_id %}
+                {% set packages = admin.serviceaudio_packages_get_pairs({
+                    server_id: server_id
+                }) %}
+            {% else %}
+                {% set packages = {} %}
+            {% endif %}
+
+            <div class="form-group">
+                <label for="audio-package">Paquete de SonicPanel</label>
+
+                <select name="config[package]"
+                        id="audio-package"
+                        class="form-control">
+
+                    {% if server_id %}
+                        <option value="">Cargando paquetes...</option>
+
+                        {% for package_key, package_name in packages %}
+                            <option value="{{ package_name }}"
+                                {% if config.package|default('') == package_name %}selected{% endif %}>
+                                {{ package_name }}
+                            </option>
+                        {% endfor %}
+                    {% else %}
+                        <option value="">Seleccione un servidor primero</option>
+                    {% endif %}
+                </select>
+
+                <small class="form-text text-muted">
+                    Este es el paquete real que existe en SonicPanel.
+                </small>
+            </div>
+
+
+            <script nonce="{{ csp_nonce }}">
+(function () {
+    function loadSonicPanelPackages(serverSelect) {
+        const form = serverSelect.closest('form');
+        const packageSelect = form
+            ? form.querySelector('#audio-package')
+            : null;
+
+        if (!packageSelect) return;
+
+        const serverId = serverSelect.value;
+        packageSelect.innerHTML = '';
+
+        if (!serverId) {
+            packageSelect.add(new Option('Seleccione un servidor primero', ''));
+            packageSelect.disabled = false;
+            return;
+        }
+
+        packageSelect.add(new Option('Cargando paquetes...', ''));
+        packageSelect.disabled = true;
+
+        ClientFence.api.admin.get(
+            'serviceaudio/packages_get_pairs',
+            { server_id: Number(serverId) },
+
+            function (packages) {
+                packageSelect.innerHTML = '';
+                packageSelect.add(new Option('Seleccione un paquete', ''));
+
+                if (packages && typeof packages === 'object') {
+                    Object.entries(packages).forEach(function ([key, name]) {
+                        packageSelect.add(new Option(name, name));
+                    });
+                }
+
+                if (packageSelect.options.length === 1) {
+                    packageSelect.add(new Option('No se encontraron paquetes', ''));
+                }
+
+                packageSelect.disabled = false;
+            },
+
+            function (error) {
+                console.error('Error cargando paquetes de SonicPanel:', error);
+                packageSelect.innerHTML = '';
+                packageSelect.add(new Option('Error al cargar los paquetes', ''));
+                packageSelect.disabled = false;
+            }
+        );
+    }
+
+    if (!window.__serviceaudioPackageListener) {
+        document.addEventListener('change', function (event) {
+            if (event.target.matches('select[name="config[server_id]"]')) {
+                loadSonicPanelPackages(event.target);
+            }
+        });
+
+        window.__serviceaudioPackageListener = true;
+    }
+
+    document.querySelectorAll('select[name="config[server_id]"]').forEach(function (select) {
+        if (select.value) {
+            loadSonicPanelPackages(select);
+        }
+    });
+})();
+/* cierre del script */
+</script>
+
+            <input type="hidden" name="id" value="{{ product.id }}">
+
+            <button type="submit" class="btn btn-primary">
+                Guardar configuración
+            </button>
+        </form>
+    </div>
+</div>

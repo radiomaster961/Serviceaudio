@@ -1,0 +1,8 @@
+{
+    "id": "serviceaudio",
+    "name": "Servicio de audio",
+    "version": "1.0.1",
+    "description": "Servicio de streaming de audio con integración de proveedores externos.",
+    "type": "mod",
+    "icon_url": "icon.svg"
+}
